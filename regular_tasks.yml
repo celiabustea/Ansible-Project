@@ -1,0 +1,12 @@
+---
+- name: Schedule a time logging cron
+  hosts: proxy
+  become: true
+
+  tasks:
+    - name: Add hourly cron job
+      ansible.builtin.cron:
+        name: "Append current date to time.log every hour"
+        user: root
+        minute: 0
+        job: "/bin/date >> /var/log/time.log"

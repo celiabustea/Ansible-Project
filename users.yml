@@ -1,0 +1,63 @@
+- name: Create user on webservers
+  hosts: all
+  become: yes
+  vars_files:
+    - /home/automation/plays/vars/user_list.yml
+    - /home/automation/plays/secret.yml
+  tasks:
+    - name: Create wheel group
+      group:
+        name: wheel
+        state: present
+
+    - name: Create users with UID starting with 1
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        uid: "{{ item.uid }}"
+        shell: /bin/bash
+        password: "{{ user_password | password_hash('sha512') }}"
+        groups: wheel
+        state: present
+        create_home: yes
+      loop: "{{ users }}"
+      when:
+        - "'webservers' in group_names"
+        - item.uid | string | regex_search('^1')
+
+    - name: Create users with UID starting with 2
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        uid: "{{ item.uid }}"
+        shell: /bin/bash
+        groups: wheel
+        password: "{{ user_password | password_hash('sha512') }}"
+        state: present
+        create_home: yes
+      loop: "{{ users }}"
+      when:
+        - "'database' in group_names"
+        - item.uid | string | regex_search('^2')
+
+    - name: Ensure .ssh directory exists
+      file:
+        path: "/home/{{ item.username }}/.ssh"
+        state: directory
+        owner: "{{ item.username }}"
+        group: "{{ item.username }}"
+        mode: '0700'
+      loop: "{{ users }}"
+      when: >
+        ('webservers' in group_names and (item.uid | string | regex_search('^1'))) or 
+        ('database' in group_names and (item.uid | string | regex_search('^2')))
+    
+    - name: Upload SSH public key to users authorized_keys
+      copy:
+        src: "/home/automation/.ssh/id_rsa.pub"
+        dest: "/home/{{ item.username }}/.ssh/authorized_keys"
+        owner: "{{ item.username }}"
+        group: "{{ item.username }}"  
+        mode: '0600'
+      loop: "{{ users }}"
+      when: >
+        ('webservers' in group_names and (item.uid | string | regex_search('^1'))) or
+        ('database' in group_names and (item.uid | string | regex_search('^2')))

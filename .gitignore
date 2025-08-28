@@ -1,0 +1,15 @@
+# Ignore secret files
+secret.yml
+# Ignore Ansible vault files
+*.vault
+# Ignore temporary files
+*.retry
+*.log
+# Ignore Python cache
+__pycache__/
+*.pyc
+# Ignore Molecule output
+molecule/*/output/
+# Ignore system files
+.DS_Store
+Thumbs.db

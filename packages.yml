@@ -1,0 +1,19 @@
+---
+- hosts: all
+  become: yes
+  tasks:
+    - name: Install tcpdump and malix on proxy hosts
+      dnf:
+        name:
+          - tcpdump
+          - mailx
+        state: present
+      when: "'proxy' in group_names"
+
+    - name: Install lsof and mailx on database hosts
+      dnf:
+        name:
+          - lsof
+          - mailx
+        state: present
+      when: "'database' in group_names"

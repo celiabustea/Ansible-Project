@@ -1,0 +1,8 @@
+#!/bin/bash
+
+HASHED_PASS=$(openssl passwd -6 devops)
+ANSIBLE_KEY=$(cat ~/.ssh/id_rsa.pub)
+ANSIBLE_CMD=~/.local/bin/ansible
+$ANSIBLE_CMD all -i /home/automation/plays/inventory -m user -a "name=automation shell=/bin/bash" -u automation
+$ANSIBLE_CMD all -i /home/automation/plays/inventory -m authorized_key \ -a "user=automation key='$(cat /home/automation/.ssh/id_rsa.pub)' state=present"
+$ANSIBLE_CMD all -i /home/automation/plays/inventory -b -m lineinfile \ -a "path=/etc/sudoers line='automation ALL=(ALL) NOPASSWD:ALL' state=present validate='/usr/sbin/visudo -cf %s'"

@@ -1,0 +1,16 @@
+---
+- name: Install and configure HAProxy
+  hosts: proxy
+  become: yes
+
+  roles:
+    - geerlingguy.haproxy
+
+  vars:
+    haproxy_backend_servers:
+      - name: 'web1'
+        address: "{{ hostvars['ansible3.hl.local']['ansible_default_ipv4']['address'] }}:80"
+      - name: 'web2'
+        address: "{{ hostvars['ansible4.hl.local']['ansible_default_ipv4']['address'] }}:80"
+    haproxy_mode: 'http'
+    haproxy_backend_method: 'roundrobin'

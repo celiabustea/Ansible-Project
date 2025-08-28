@@ -1,0 +1,8 @@
+---
+- name: Setup mysql using sample-mysql role
+  hosts: database
+  become: true
+  vars_files:
+    - secret.yml
+  roles:
+    - sample-mysql

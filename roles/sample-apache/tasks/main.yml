@@ -1,0 +1,36 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for sample-apache
+- name: Install Apache, PHP, SSL packages
+  yum:
+    name:
+      - httpd
+      - mod_ssl
+      - php
+    state: present
+
+- name: Ensure Apache service is running and enabled
+  service:
+    name: httpd
+    state: started
+    enabled: yes
+
+- name: Create /var/www/html/index.html from template
+  template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: apache
+    group: apache
+    mode: '0644'
+  notify:
+    - Restart Apache
+
+- name: Allow HTTP and HTTPS through firewall
+  firewalld:
+    service: "{{ item }}"
+    permanent: yes
+    state: enabled
+  loop:
+    - http
+    - https
+  become: yes
